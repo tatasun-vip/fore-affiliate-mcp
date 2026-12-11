@@ -1,0 +1,11 @@
+startCommand:
+  type: stdio
+  configCommand:
+    name: "fore-affiliate-mcp"
+    command: "node"
+    args:
+      - "dist/index.js"
+configSchema:
+  type: object
+  properties: {}
+  additionalProperties: false
