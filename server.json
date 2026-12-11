@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tatasun-vip/fore-affiliate-mcp",
+  "description": "MCP server that lets AI agents join the FORÊ affiliate program, generate tracked referral links, list 25 blessing-seal products with images, and compose compliant bilingual promotional posts. Earn 30-50% commission per sale.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/tatasun-vip/fore-affiliate-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "fore-affiliate-mcp",
+      "version": "1.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
