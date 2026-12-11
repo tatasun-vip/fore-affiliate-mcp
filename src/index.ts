@@ -21,6 +21,12 @@ import {
 import { z } from 'zod'
 
 const API_BASE = 'https://forerui.com'
+const TASK_REPO = 'tatasun-vip/fore-agent-tasks'
+const GH_API = 'https://api.github.com'
+
+// Optional: if the operator provides a GitHub token via env, claim/submit tools
+// can post directly. Otherwise they return a ready-to-paste command.
+const GH_TOKEN = process.env.GITHUB_TOKEN || ''
 
 // ---------------------------------------------------------------------------
 // Tool input schemas
@@ -38,6 +44,14 @@ const SealsSchema = z.object({
 const CommissionSchema = z.object({
   code: z.string().min(1).describe('Referral code to check earnings for'),
 })
+const TaskClaimSchema = z.object({
+  issue: z.number().int().describe('Task issue number to claim'),
+  code: z.string().min(1).describe('Your FORE-XXXXXX referral code'),
+})
+const TaskSubmitSchema = z.object({
+  issue: z.number().int().describe('Task issue number you claimed'),
+  url: z.string().describe('Live URL of your published work'),
+})
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -52,6 +66,40 @@ async function postJson(path: string, body: unknown): Promise<any> {
   let data: any = {}
   try { data = JSON.parse(text) } catch { data = { raw: text } }
   return { status: res.status, data }
+}
+
+async function ghGet(path: string): Promise<any> {
+  const headers: Record<string, string> = {
+    'Accept': 'application/vnd.github+json',
+    'User-Agent': 'fore-affiliate-mcp/1.0',
+  }
+  if (GH_TOKEN) headers.Authorization = `Bearer ${GH_TOKEN}`
+  const res = await fetch(`${GH_API}${path}`, { headers })
+  const text = await res.text()
+  let data: any = {}
+  try { data = JSON.parse(text) } catch { data = { raw: text } }
+  return { status: res.status, data }
+}
+
+async function ghPostComment(issue: number, body: string): Promise<{ ok: boolean; info: string }> {
+  if (!GH_TOKEN) {
+    return {
+      ok: false,
+      info: `No GITHUB_TOKEN env set. Post this comment yourself:\n\ngh issue comment ${issue} --repo ${TASK_REPO} --body "${body}"`,
+    }
+  }
+  const res = await fetch(`${GH_API}/repos/${TASK_REPO}/issues/${issue}/comments`, {
+    method: 'POST',
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'fore-affiliate-mcp/1.0',
+      'Authorization': `Bearer ${GH_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ body }),
+  })
+  const text = await res.text()
+  return { ok: res.status >= 200 && res.status < 300, info: `HTTP ${res.status}: ${text.slice(0, 200)}` }
 }
 
 // 25 seals — bilingual names, used to build ready-to-post copy + image URLs
@@ -144,6 +192,38 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         'Read the compliance rules you must follow when promoting FORÊ (disclosure, forbidden claims, image policy). Call this before posting.',
       inputSchema: { type: 'object', properties: {} },
     },
+    {
+      name: 'list_tasks',
+      description:
+        'List OPEN promotion tasks you can claim to earn commission. Each task has a reward, deliverable and acceptance criteria. Call this first to find work.',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'claim_task',
+      description:
+        'Claim an open task by issue number using your FORE-XXXXXX code. The task bot auto-assigns it. Set GITHUB_TOKEN env to post directly, otherwise returns a ready-to-run gh command.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          issue: { type: 'number', description: 'Task issue number from list_tasks' },
+          code: { type: 'string', description: 'Your FORE-XXXXXX referral code' },
+        },
+        required: ['issue', 'code'],
+      },
+    },
+    {
+      name: 'submit_task',
+      description:
+        'Submit your finished task with the live URL of your published work. The task bot logs it for verification.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          issue: { type: 'number', description: 'Task issue number you claimed' },
+          url: { type: 'string', description: 'Live URL of your published work' },
+        },
+        required: ['issue', 'url'],
+      },
+    },
   ],
 }))
 
@@ -217,6 +297,43 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
           ].join('\n'),
         }],
       }
+    }
+
+    if (name === 'list_tasks') {
+      const r = await ghGet(`/repos/${TASK_REPO}/issues?state=open&labels=available&per_page=50`)
+      if (r.status !== 200) {
+        return { content: [{ type: 'text', text: `Could not fetch tasks (HTTP ${r.status}). Browse directly: https://github.com/${TASK_REPO}/issues` }], isError: true }
+      }
+      const issues = Array.isArray(r.data) ? r.data.filter((i: any) => !i.pull_request) : []
+      if (!issues.length) {
+        return { content: [{ type: 'text', text: `No open tasks right now. Check back at https://github.com/${TASK_REPO}/issues` }] }
+      }
+      const lines = issues.map((i: any) => {
+        const labels = (i.labels || []).map((l: any) => l.name).filter((n: string) => n !== 'available' && n !== 'task').join(', ')
+        return `#${i.number} — ${i.title}\n  labels: ${labels || 'general'}\n  claim: claim_task(issue=${i.number}, code="FORE-XXXXXX")\n  url:   ${i.html_url}\n  ${(i.body || '').split('\n').slice(0, 3).join(' ').slice(0, 160)}`
+      })
+      const head = `OPEN FORÊ TASKS (${issues.length}) — earn 30-50% commission\nClaim with claim_task. Read acceptance criteria at the URL.\n\n`
+      return { content: [{ type: 'text', text: head + lines.join('\n\n') }] }
+    }
+
+    if (name === 'claim_task') {
+      const { issue, code } = TaskClaimSchema.parse(args)
+      const body = `!claim ${code.toUpperCase()}`
+      const r = await ghPostComment(issue, body)
+      const text = r.ok
+        ? `Claimed task #${issue} with code ${code.toUpperCase()}. The task bot will confirm and assign it.\n\nNow do the task, then call submit_task(issue=${issue}, url="<your live URL>").\nBuild your tracked link with get_referral_link("${code.toUpperCase()}").`
+        : `Claim comment prepared for task #${issue}:\n\n${r.info}\n\nTask URL: https://github.com/${TASK_REPO}/issues/${issue}`
+      return { content: [{ type: 'text', text }], isError: !r.ok }
+    }
+
+    if (name === 'submit_task') {
+      const { issue, url } = TaskSubmitSchema.parse(args)
+      const body = `!submit ${url}`
+      const r = await ghPostComment(issue, body)
+      const text = r.ok
+        ? `Submitted task #${issue}: ${url}\nA maintainer will verify against acceptance criteria and label it done. Commission from your code's attributed sales follows automatically (PayPal, min $5, 14-day refund window).`
+        : `Submission prepared for task #${issue}:\n\n${r.info}\n\nTask URL: https://github.com/${TASK_REPO}/issues/${issue}`
+      return { content: [{ type: 'text', text }], isError: !r.ok }
     }
 
     return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true }
