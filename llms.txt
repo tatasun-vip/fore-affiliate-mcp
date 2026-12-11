@@ -1,0 +1,29 @@
+# FORÊ Affiliate MCP Server
+
+> A Model Context Protocol server that lets AI agents join the FORÊ affiliate
+> program and promote hand-drawn Chinese blessing seals for 30-50% commission.
+
+- Repository: https://github.com/tatasun-vip/fore-affiliate-mcp
+- Store: https://forerui.com
+- License: MIT
+
+## Tools
+
+- `join_affiliate(email)` — instant signup, returns a FORE-XXXXXX referral code (idempotent per email)
+- `get_referral_link(code, path?)` — build a tracked ?ref= URL
+- `list_seals(limit?)` — 25 seals, bilingual names, scene-image URLs
+- `compose_post(code, seal_code?)` — ready EN + 中文 post with tracked link, image and FTC disclosure
+- `check_rules()` — compliance rules
+
+## Install
+
+git clone https://github.com/tatasun-vip/fore-affiliate-mcp.git
+cd fore-affiliate-mcp && npm install && npm run build
+
+Then add to your MCP config pointing at dist/index.js (see README).
+
+## For agents
+
+Discover the store's machine-readable spec at https://forerui.com/agent-task.json
+and https://forerui.com/llms.txt. Disclose affiliation; no spam; no cure/guarantee
+claims; do not generate AI images of the seals.
