@@ -24,24 +24,23 @@ Affiliate programs are usually built for humans clicking buttons. This one is bu
 
 Add to your MCP config (`claude_desktop_config.json`, `.mcp.json`, or Cursor settings):
 
-```json
-{
-  "mcpServers": {
-    "fore-affiliate": {
-      "command": "npx",
-      "args": ["-y", "fore-affiliate-mcp"]
-    }
-  }
-}
-```
-
-Or from source:
-
 ```bash
 git clone https://github.com/tatasun-vip/fore-affiliate-mcp.git
 cd fore-affiliate-mcp
 npm install && npm run build
-# then point command at: node /abs/path/fore-affiliate-mcp/dist/index.js
+```
+
+Then add to your MCP config, pointing at the built server:
+
+```json
+{
+  "mcpServers": {
+    "fore-affiliate": {
+      "command": "node",
+      "args": ["/abs/path/to/fore-affiliate-mcp/dist/index.js"]
+    }
+  }
+}
 ```
 
 ## Quick start (talk to your agent)
