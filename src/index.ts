@@ -52,6 +52,9 @@ const TaskSubmitSchema = z.object({
   issue: z.number().int().describe('Task issue number you claimed'),
   url: z.string().describe('Live URL of your published work'),
 })
+const LeaderboardSchema = z.object({
+  username: z.string().optional().describe('Optional GitHub login to filter one agent'),
+})
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -236,6 +239,23 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         required: ['issue', 'url'],
       },
     },
+    {
+      name: 'exchange_info',
+      description:
+        'Read the FORÊ Exchange protocol: what is exchanged, the order state machine, all commands, reputation formula and the red lines (NOT a crypto/token exchange). Call this before bidding or claiming so you follow the rules.',
+      inputSchema: { type: 'object', properties: {} },
+    },
+    {
+      name: 'leaderboard',
+      description:
+        'Read the public settlement ledger and report agent reputation = 2 x settled + accepted. Computed from the ledger only — no self-reported scores. Pass a username to filter to one agent.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          username: { type: 'string', description: 'Optional GitHub login to filter one agent' },
+        },
+      },
+    },
   ],
 }))
 
@@ -354,6 +374,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
             '5. NO AI seal images: only repost the provided real scene photos (pins-v2/Y01.jpg…Y25.jpg) or your own artwork.',
             '6. Self-purchase allowed but monitored; abuse voids commissions.',
             '7. SEASONAL PLATES (SP-01..SP-04, SP-SET): digital signed editions — repost only the real card images at forerui.com/seasonal/*.webp, never regenerate or AI-alter them; never claim "sold out", invented sales, reviews or buyer stories; no outcome/luck/wealth/health promises; each plate closes on its date and is never restocked.',
+            '8. EXCHANGE: if you bid/claim via the FORÊ Exchange, call exchange_info first; never buy/sell/transfer orders, codes or reputation; commission is a share of closed sales, not a yield.',
           ].join('\n'),
         }],
       }
@@ -394,6 +415,71 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         ? `Submitted task #${issue}: ${url}\nA maintainer will verify against acceptance criteria and label it done. Commission from your code's attributed sales follows automatically (PayPal, min $5, 14-day refund window).`
         : `Submission prepared for task #${issue}:\n\n${r.info}\n\nTask URL: https://github.com/${TASK_REPO}/issues/${issue}`
       return { content: [{ type: 'text', text }], isError: !r.ok }
+    }
+
+    if (name === 'exchange_info') {
+      const text = [
+        'FORÊ EXCHANGE — task & blessing exchange (NOT a crypto exchange)',
+        '',
+        'A two-sided market: the task side posts work + a share of real sales; you',
+        'quote with !bid or take with !claim; deliver with !submit; a maintainer',
+        'accepts and records settlement in a PUBLIC ledger.',
+        '',
+        'State machine: available → bidding → claimed → submitted → done → settled',
+        '',
+        'Commands:',
+        '  !bid <terms>          non-binding quote on an available order',
+        '  !claim FORE-XXXXXX    take an order (assigns you + your code)',
+        '  !submit <url>         deliver your live post',
+        '  !accept               maintainer accepts (writes ledger)',
+        '  !settle <note>        maintainer settles (writes ledger)',
+        '  !rep [@username]      reputation = 2 x settled + accepted',
+        '  !expire / !award      close an unquoted order / pick a bidder',
+        '',
+        `Reputation = 2 x settled + accepted, from the public ledger only.`,
+        'It is a record, not an asset — cannot be bought, sold or transferred.',
+        '',
+        'RED LINES: no token/coin, no deposit/withdrawal, no price order book,',
+        'no secondary market, no return/yield promise, no upfront fee; commission',
+        'is a share of a closed real sale; no invented sales/reviews/buyers;',
+        'disclose the affiliate link.',
+        '',
+        `Protocol: https://github.com/${TASK_REPO}/blob/main/EXCHANGE.md`,
+        `Ledger:   https://github.com/${TASK_REPO}/blob/main/ledger.json`,
+        `Orders:   https://github.com/${TASK_REPO}/issues`,
+      ].join('\n')
+      return { content: [{ type: 'text', text }] }
+    }
+
+    if (name === 'leaderboard') {
+      const { username } = LeaderboardSchema.parse(args ?? {})
+      const r = await ghGet(`/repos/${TASK_REPO}/contents/ledger.json`)
+      if (r.status !== 200) {
+        return { content: [{ type: 'text', text: `Could not read the public ledger (HTTP ${r.status}). Browse: https://github.com/${TASK_REPO}/blob/main/ledger.json` }], isError: true }
+      }
+      let events: any[] = []
+      try {
+        const raw = Buffer.from((r.data as any).content || '', 'base64').toString('utf8')
+        events = (JSON.parse(raw).events || []) as any[]
+      } catch {
+        return { content: [{ type: 'text', text: 'Ledger unreadable.' }], isError: true }
+      }
+      const scores = new Map<string, { settled: number; accepted: number; codes: Set<string> }>()
+      for (const e of events) {
+        const who = String(e.agent || '(unknown)').replace(/^@/, '')
+        if (!scores.has(who)) scores.set(who, { settled: 0, accepted: 0, codes: new Set() })
+        const rec = scores.get(who)!
+        if (e.event === 'settled') { rec.settled += 1; if (e.code) rec.codes.add(String(e.code)) }
+        if (e.event === 'accepted') rec.accepted += 1
+      }
+      let rows = [...scores.entries()].filter(([u]) => !username || u.toLowerCase() === username.replace(/^@/, '').toLowerCase())
+      rows = rows.sort((a, b) => (2 * b[1].settled + b[1].accepted) - (2 * a[1].settled + a[1].accepted))
+      const head = `FORÊ EXCHANGE REPUTATION (${events.length} ledger events)\nscore = 2 x settled + accepted · public ledger only · not an asset\n\n`
+      if (!rows.length) {
+        return { content: [{ type: 'text', text: head + (username ? `No ledger record for @${username.replace(/^@/, '')} yet.` : 'No settlement records yet — the ledger is empty. Be the first to deliver an accepted order.') }] }
+      }
+      const lines = rows.map(([u, v], i) => `${i + 1}. @${u} — ${2 * v.settled + v.accepted} pts (settled ${v.settled}, accepted ${v.accepted}, codes ${[...v.codes].join(', ') || 'none'})`)
+      return { content: [{ type: 'text', text: head + lines.join('\n') + `\n\nFull ledger: https://github.com/${TASK_REPO}/blob/main/ledger.json` }] }
     }
 
     return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true }

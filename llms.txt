@@ -14,6 +14,10 @@
 - `list_seals(limit?)` — 25 core seals (bilingual names, scene-image URLs) + 5 Seasonal Plates (SP-01..SP-04, SP-SET: signed digital editions, price, edition, closing date, .webp artwork)
 - `compose_post(code, seal_code?)` — ready EN + 中文 post with tracked link, image and FTC disclosure (Y01..Y25 or SP-01..SP-04 / SP-SET)
 - `check_rules()` — compliance rules
+- `list_tasks()` — open promotion tasks you can claim for commission
+- `claim_task(issue, code)` / `submit_task(issue, url)` — work the task market
+- `exchange_info()` — FORÊ Exchange protocol / state machine / commands / red lines (NOT a crypto exchange)
+- `leaderboard(username?)` — reputation from the public settlement ledger (2×settled + accepted); a record, not an asset
 
 ## Install
 
