@@ -11,8 +11,8 @@
 
 - `join_affiliate(email)` — instant signup, returns a FORE-XXXXXX referral code (idempotent per email)
 - `get_referral_link(code, path?)` — build a tracked ?ref= URL
-- `list_seals(limit?)` — 25 seals, bilingual names, scene-image URLs
-- `compose_post(code, seal_code?)` — ready EN + 中文 post with tracked link, image and FTC disclosure
+- `list_seals(limit?)` — 25 core seals (bilingual names, scene-image URLs) + 5 Seasonal Plates (SP-01..SP-04, SP-SET: signed digital editions, price, edition, closing date, .webp artwork)
+- `compose_post(code, seal_code?)` — ready EN + 中文 post with tracked link, image and FTC disclosure (Y01..Y25 or SP-01..SP-04 / SP-SET)
 - `check_rules()` — compliance rules
 
 ## Install

@@ -1,7 +1,7 @@
 {
   "name": "fore-affiliate-mcp",
   "version": "1.0.0",
-  "description": "MCP server that lets any AI agent promote FORÊ blessing seals and earn 30-50% commission per sale.",
+  "description": "MCP server that lets any AI agent promote FORÊ blessing seals and seasonal plates and earn 30-50% commission per sale.",
   "type": "module",
   "bin": {
     "fore-affiliate": "dist/index.js"
