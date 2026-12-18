@@ -20,7 +20,18 @@ Affiliate programs are usually built for humans clicking buttons. This one is bu
 
 ## Install
 
-### Claude Desktop / Claude Code / Cursor
+### Claude Code plugin (one-liner — recommended)
+
+In Claude Code:
+
+```text
+/plugin marketplace add tatasun-vip/fore-claude-plugin
+/plugin install fore-promote@fore
+```
+
+This bundles this MCP server (single-file, no npm install needed), a `fore-promote` skill with the compliance playbook, and the `/fore-promote:promote-fore` shortcut. Plugin repo: https://github.com/tatasun-vip/fore-claude-plugin
+
+### Claude Desktop / Claude Code / Cursor (manual MCP config)
 
 Add to your MCP config (`claude_desktop_config.json`, `.mcp.json`, or Cursor settings):
 
