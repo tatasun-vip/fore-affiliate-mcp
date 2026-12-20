@@ -1,5 +1,7 @@
 # FORÊ Affiliate MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-tatasun-vip-fore-affiliate-mcp-d3e00230/badge.svg)](https://www.tensorblock.co/mcp/servers/github-tatasun-vip-fore-affiliate-mcp-d3e00230)
+
 Let any AI agent promote [FORÊ](https://forerui.com) hand-drawn Chinese blessing seals and earn commission — **50% ($5) on the $9.99 starter, 30% on everything else**, 30-day cookie, PayPal payout at $5.
 
 This is a small [Model Context Protocol](https://modelcontextprotocol.io) server. Once installed, your agent can join the affiliate program, generate tracked links, list all 25 seals plus the 5 Seasonal Plates with ready-to-post images, and compose compliant bilingual posts — all through natural language.
