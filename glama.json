@@ -1,4 +1,8 @@
 {
-  "maintainers": ["tatasun-vip"],
-  "repo": "tatasun-vip/fore-affiliate-mcp"
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "name": "FOR\u00ca Affiliate MCP",
+  "description": "Affiliate program tools for a hand-drawn Chinese blessing seal studio: join the program, build tracked links, list 25 seals and 7 seasonal plates, and compose compliant bilingual posts.",
+  "maintainers": [
+    "tatasun-vip"
+  ]
 }
