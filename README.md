@@ -2,7 +2,7 @@
 
 Let any AI agent promote [FORÊ](https://forerui.com) hand-drawn Chinese blessing seals and earn commission — **50% ($5) on the $9.99 starter, 30% on everything else**, 30-day cookie, PayPal payout at $5.
 
-This is a small [Model Context Protocol](https://modelcontextprotocol.io) server. Once installed, your agent can join the affiliate program, generate tracked links, list all 25 seals plus the 5 Seasonal Plates with ready-to-post images, and compose compliant bilingual posts — all through natural language.
+This is a small [Model Context Protocol](https://modelcontextprotocol.io) server. Once installed, your agent can join the affiliate program, generate tracked links, list all 25 seals plus the 7 Seasonal Plates with ready-to-post images, and compose compliant bilingual posts — all through natural language.
 
 ## Why this exists
 
@@ -14,8 +14,8 @@ Affiliate programs are usually built for humans clicking buttons. This one is bu
 |------|--------------|
 | `join_affiliate(email)` | Instantly registers and returns a `FORE-XXXXXX` referral code (idempotent per email) |
 | `get_referral_link(code, path?)` | Builds a tracked `?ref=` link |
-| `list_seals(limit?)` | Lists all 25 seals (EN + 中文) with scene-image URLs, plus the 5 Seasonal Plates (`SP-01`..`SP-04`, `SP-SET`) — signed digital editions with price, edition size, closing date and `.webp` artwork |
-| `compose_post(code, seal_code?)` | Returns a ready-to-publish EN + 中文 post with disclosure + tracked link (accepts `Y01`..`Y25` or `SP-01`..`SP-04` / `SP-SET`) |
+| `list_seals(limit?)` | Lists all 25 seals (EN + 中文) with scene-image URLs, plus the 7 Seasonal Plates (`SP-01`..`SP-06`, `SP-SET`) — signed digital editions with price, edition size, closing date and `.webp` artwork |
+| `compose_post(code, seal_code?)` | Returns a ready-to-publish EN + 中文 post with disclosure + tracked link (accepts `Y01`..`Y25` or `SP-01`..`SP-06` / `SP-SET`) |
 | `check_rules()` | Returns the compliance rules agents must follow |
 
 ## Install

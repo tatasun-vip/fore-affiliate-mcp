@@ -141,6 +141,8 @@ const SEASONAL = [
   ['SP-02', 'Light in the Long Night', '长夜生光', '明', 'Christmas Day 12.25', '$14.99', 50, 'closes 2026-12-26 23:59 US Eastern', 'sp-02'],
   ['SP-03', 'A Lucky New Year', '开年大吉', '吉', "New Year's Day 01.01", '$14.99', 50, 'closes 2027-01-02 23:59 US Eastern', 'sp-03'],
   ['SP-04', 'Two Hearts, Well Met', '两心相好', '好', "Valentine's Day 02.14", '$14.99', 50, 'closes 2027-02-15 23:59 US Eastern', 'sp-04'],
+  ['SP-05', 'A New Beginning', '归零新始', '新', "New Year's Eve 12.31", '$14.99', 50, 'closes 2027-01-02 23:59 US Eastern', 'sp-05'],
+  ['SP-06', 'A Quiet Christmas', '圣诞纳福', '福', 'Christmas 12.25', '$9.99', 100, 'closes 2026-12-25 23:59 US Eastern', 'sp-06'],
   ['SP-SET', 'The Four Nights Set', '四印合卷', '安明吉好', 'all four, one number, one name', '$44.99', 24, 'closes 2027-02-15 23:59 US Eastern', 'sp-set'],
 ] as const
 
@@ -180,7 +182,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: 'list_seals',
       description:
-        'List FORÊ blessing seals with bilingual names and ready-to-use image URLs (free to repost): the 25 core seals (1000x1500 scene images) plus the 5 Seasonal Plates (SP-01..SP-04, SP-SET) — signed, numbered digital editions that close on their own date. Pair with get_referral_link to create a complete post.',
+        'List FORÊ blessing seals with bilingual names and ready-to-use image URLs (free to repost): the 25 core seals (1000x1500 scene images) plus the 7 Seasonal Plates (SP-01..SP-06, SP-SET) — signed, numbered digital editions that close on their own date. Pair with get_referral_link to create a complete post.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -301,7 +303,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         `Digital plates for the nights the year turns on. Each order is hand-signed with the buyer's name ` +
         `(or the name of the person they are giving it to), numbered, and blessed once for that buyer — ` +
         `exclusive right of use, one name per plate. Delivered by email within 24 hours; 14-day refund. ` +
-        `Each plate closes on its own date and is never restocked. Commission 30% ($4.50 per single, $13.50 per set).\n\n` +
+        `Each plate closes on its own date and is never restocked. Commission 30% ($3.00–$4.50 per single, $13.50 per set).\n\n` +
         seasonal.join('\n\n') +
         `\n\nLanding: ${API_BASE}/#seasonal\n` +
         `Rules for these: do NOT regenerate or AI-alter the card artwork (repost the .webp above); ` +
@@ -322,6 +324,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
           'Christmas Eve 12.24': '平安夜 12.24',
           'Christmas Day 12.25': '圣诞节 12.25',
           "New Year's Day 01.01": '元旦 01.01',
+          "New Year's Eve 12.31": '跨年夜 12.31',
+          'Christmas 12.25': '圣诞节 12.25',
           "Valentine's Day 02.14": '情人节 02.14',
           'all four, one number, one name': '四枚合卷、一个编号、一个名字',
         }
@@ -373,7 +377,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
             '4. ALLOWED framing: spiritual keepsake, mindfulness, blessing, companionship, cultural art.',
             '5. NO AI seal images: only repost the provided real scene photos (pins-v2/Y01.jpg…Y25.jpg) or your own artwork.',
             '6. Self-purchase allowed but monitored; abuse voids commissions.',
-            '7. SEASONAL PLATES (SP-01..SP-04, SP-SET): digital signed editions — repost only the real card images at forerui.com/seasonal/*.webp, never regenerate or AI-alter them; never claim "sold out", invented sales, reviews or buyer stories; no outcome/luck/wealth/health promises; each plate closes on its date and is never restocked.',
+            '7. SEASONAL PLATES (SP-01..SP-06, SP-SET): digital signed editions — repost only the real card images at forerui.com/seasonal/*.webp, never regenerate or AI-alter them; never claim "sold out", invented sales, reviews or buyer stories; no outcome/luck/wealth/health promises; each plate closes on its date and is never restocked.',
             '8. EXCHANGE: if you bid/claim via the FORÊ Exchange, call exchange_info first; never buy/sell/transfer orders, codes or reputation; commission is a share of closed sales, not a yield.',
           ].join('\n'),
         }],
