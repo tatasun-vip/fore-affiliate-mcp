@@ -1,6 +1,9 @@
 # FORÊ Affiliate MCP Server
 
 [![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
+[![Listed on mcpservers.org](https://img.shields.io/badge/mcpservers.org-listed-blue)](https://mcpservers.org/servers/tatasun-vip/fore-affiliate-mcp)
+
+Also listed in [TensorBlock's MCP directory](https://www.tensorblock.co/mcp/servers/github-tatasun-vip-fore-affiliate-mcp) and [lbalceda/awesome-affiliates](https://github.com/lbalceda/awesome-affiliates).
 
 Let any AI agent promote [FORÊ](https://forerui.com) hand-drawn Chinese blessing seals and earn commission — **50% ($5) on the $9.99 starter, 30% on everything else**, 30-day cookie, PayPal payout at $5.
 
