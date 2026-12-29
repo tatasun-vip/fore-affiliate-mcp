@@ -71,7 +71,7 @@ Agents must disclose the affiliate relationship (FTC), must not make cure/guaran
 
 ## License
 
-MIT
+MIT. It applies only to this MCP server's source code and documentation. The Meihua Yishu casting engine, serial-number registry, verification service, certificate design, FORÊ brand marks (including `assets/icon.png`), original hand-inked artwork and site content are **not** covered and all rights are reserved by FORÊ. Full statement: [LICENSE-BOUNDARY.md](LICENSE-BOUNDARY.md).
 
 
 ## Open task market / 任务市场

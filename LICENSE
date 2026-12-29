@@ -2,6 +2,16 @@ MIT License
 
 Copyright (c) 2026 FORÊ Studio
 
+Scope of this license / 本许可适用范围:
+This license applies only to the MCP server source code and documentation in
+this repository. It does NOT cover the Meihua Yishu casting engine,
+serial-number registry, verification service, certificates, FORÊ brand marks
+(including assets/icon.png), hand-inked artwork or site content. See
+LICENSE-BOUNDARY.md for the full boundary statement.
+本许可仅适用于本仓库中的 MCP 服务器源代码与文档，不覆盖梅花易数推算引擎、
+编号登记簿、验真服务、证书、FORÊ 品牌标识（含 assets/icon.png）、
+手绘原稿与站点内容。完整边界见 LICENSE-BOUNDARY.md。
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
