@@ -2,6 +2,12 @@
 
 An MCP server that lets an AI agent join the FORÊ affiliate program, generate tracked links, list 25 seals + 7 seasonal plates, and compose compliant bilingual posts. Homepage: https://forerui.com/llms.txt
 
+## Try the live experience (no sign-up)
+- Compass casting + numbered certificate + private wishing well: https://forerui.com/compass?utm_source=mcp-directory
+- Manifesto (principles + license boundary): https://forerui.com/manifesto
+- Verify / recompute a casting: https://forerui.com/registry/verify
+- Affiliate program: https://forerui.com/affiliates
+
 ## Option A: Claude Code plugin (one-liner)
 
 ```text
